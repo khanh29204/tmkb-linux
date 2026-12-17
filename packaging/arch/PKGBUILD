@@ -1,6 +1,6 @@
 # Maintainer: Khánh <https://github.com/khanh29204>
 pkgname=tmkb-linux
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc="Configure TMKB/Kemove keyboards (T63): lighting, key map, macros, music mode, firmware"
 arch=('x86_64' 'aarch64')
