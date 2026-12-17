@@ -2,7 +2,8 @@
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -20,14 +21,28 @@ struct App {
     music: Mutex<Option<Arc<AtomicBool>>>,
 }
 
+/// Locks even after a panic in another command, so one bug can't leave every
+/// later command stuck on a poisoned lock.
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 impl App {
     fn kb(&self) -> Res<Arc<Mutex<Keyboard>>> {
-        self.kb.lock().unwrap().clone().ok_or_else(|| "Keyboard not connected".into())
+        lock(&self.kb).clone().ok_or_else(|| "Keyboard not connected".into())
     }
+    /// Runs `f` on the keyboard. A panic comes back as an error message, so
+    /// the page shows it instead of waiting forever for an answer.
     fn with<T>(&self, f: impl FnOnce(&Keyboard) -> Result<T, tmkb_core::Error>) -> Res<T> {
         let kb = self.kb()?;
-        let g = kb.lock().unwrap();
-        f(&g).map_err(|e| e.to_string())
+        let g = lock(&kb);
+        match catch_unwind(AssertUnwindSafe(|| f(&g))) {
+            Ok(r) => r.map_err(|e| e.to_string()),
+            Err(p) => Err(format!(
+                "Internal error: {}",
+                p.downcast_ref::<&str>().copied().or(p.downcast_ref::<String>().map(String::as_str)).unwrap_or("panic")
+            )),
+        }
     }
 }
 
@@ -49,7 +64,7 @@ fn connect(app: State<App>) -> Res<Status> {
     });
     let kb = found.unwrap_or_else(|| Keyboard::dry_run(device::find("tmkb-t63").expect("built-in device")));
     let st = Status { connected: true, demo: kb.is_dry_run(), device: kb.def.clone() };
-    *app.kb.lock().unwrap() = Some(Arc::new(Mutex::new(kb)));
+    *lock(&app.kb) = Some(Arc::new(Mutex::new(kb)));
     Ok(st)
 }
 
@@ -176,7 +191,7 @@ fn import_profile(app: State<App>, path: PathBuf) -> Res<()> {
 }
 
 fn stop_music(app: &App) {
-    if let Some(s) = app.music.lock().unwrap().take() {
+    if let Some(s) = lock(&app.music).take() {
         s.store(true, Ordering::Relaxed);
     }
 }
@@ -186,13 +201,13 @@ fn music_start(h: AppHandle, app: State<App>) -> Res<()> {
     stop_music(&app);
     let kb = app.kb()?;
     let stop = Arc::new(AtomicBool::new(false));
-    *app.music.lock().unwrap() = Some(stop.clone());
+    *lock(&app.music) = Some(stop.clone());
     std::thread::spawn(move || {
-        let mut sp = tmkb_core::music::Spectrum::new(&kb.lock().unwrap().def);
+        let mut sp = tmkb_core::music::Spectrum::new(&lock(&kb).def);
         let r = tmkb_core::music::capture(stop, |s| {
             let f = sp.frame(s);
             let _ = h.emit("music-frame", &f);
-            kb.lock().unwrap().music_frame(&f)
+            lock(&kb).music_frame(&f)
         });
         if let Err(e) = r {
             let _ = h.emit("music-error", e.to_string());
@@ -229,7 +244,7 @@ fn firmware_run(h: AppHandle, app: State<App>, path: PathBuf, write: bool, confi
     stop_music(&app);
     let kb = app.kb()?;
     let (def, demo) = {
-        let k = kb.lock().unwrap();
+        let k = lock(&kb);
         (k.def.clone(), k.is_dry_run())
     };
     if demo {
@@ -250,7 +265,7 @@ fn firmware_run(h: AppHandle, app: State<App>, path: PathBuf, write: bool, confi
         None
     };
     // Release the HID handle; the keyboard re-enumerates as the bootloader.
-    *app.kb.lock().unwrap() = None;
+    *lock(&app.kb) = None;
     drop(kb);
     std::thread::spawn(move || {
         let emit = |step: &str, done, total| {

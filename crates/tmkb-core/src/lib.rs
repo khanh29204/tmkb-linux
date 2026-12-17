@@ -110,7 +110,7 @@ impl Keyboard {
             brightness: c.brightness(mode),
             speed: c.speed(mode),
             colorful: c.colorful(mode),
-            color: lighting::mode_color(&colors, mode),
+            color: lighting::mode_color(&colors, mode).unwrap_or(Rgb::BLACK),
             custom_profile: c.custom_profile(),
         })
     }
@@ -126,7 +126,7 @@ impl Keyboard {
         self.proto.set_config(&c.0)?;
         if mode != 0 && !colorful {
             let mut t = self.proto.get_mode_colors()?;
-            if lighting::mode_color(&t, mode) != color {
+            if lighting::mode_color(&t, mode).is_some_and(|c| c != color) {
                 lighting::set_mode_color(&mut t, mode, color);
                 std::thread::sleep(std::time::Duration::from_millis(80));
                 self.proto.set_mode_colors(&t)?;

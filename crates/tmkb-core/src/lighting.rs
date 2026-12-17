@@ -132,17 +132,23 @@ impl Config {
 }
 
 /// Color of each built-in mode: 21 bytes per mode, first three are R, G, B.
-pub fn mode_color(table: &[u8], mode: u8) -> Rgb {
+/// The table holds modes 0-19 only; mode 20 (Custom) has no color, so this
+/// returns `None` for it instead of reading past the end.
+pub fn mode_color(table: &[u8], mode: u8) -> Option<Rgb> {
     let i = mode as usize * MODE_COLOR_STRIDE;
-    Rgb { r: table[i], g: table[i + 1], b: table[i + 2] }
+    match table.get(i..i + 3)? {
+        &[r, g, b] => Some(Rgb { r, g, b }),
+        _ => None,
+    }
 }
 
+/// Sets a mode's color; does nothing for a mode with no entry in the table.
 pub fn set_mode_color(table: &mut [u8], mode: u8, c: Rgb) {
     assert_eq!(table.len(), MODE_COLORS_LEN);
     let i = mode as usize * MODE_COLOR_STRIDE;
-    table[i] = c.r;
-    table[i + 1] = c.g;
-    table[i + 2] = c.b;
+    if let Some(t) = table.get_mut(i..i + 3) {
+        t.copy_from_slice(&[c.r, c.g, c.b]);
+    }
 }
 
 /// Per-key colors as stored by command 6: R[126], G[126], B[126]
@@ -189,6 +195,18 @@ mod tests {
         assert_eq!(&c.0[0x38 + 20..0x38 + 22], &[5, 0x37]);
         assert_eq!(&c.0[0x16..0x18], &[0x7f, 0]);
         assert_eq!((c.mode(), c.brightness(10), c.speed(10), c.colorful(10)), (10, 5, 3, true));
+    }
+
+    // Mode 20 (Custom) is past the end of the 420-byte color table. Reading
+    // it used to panic, which froze the app on every connect.
+    #[test]
+    fn custom_mode_has_no_mode_color() {
+        let mut t = vec![0u8; MODE_COLORS_LEN];
+        assert_eq!(mode_color(&t, 20), None);
+        set_mode_color(&mut t, 20, Rgb { r: 1, g: 2, b: 3 });
+        assert!(t.iter().all(|&b| b == 0));
+        set_mode_color(&mut t, 19, Rgb { r: 1, g: 2, b: 3 });
+        assert_eq!(mode_color(&t, 19), Some(Rgb { r: 1, g: 2, b: 3 }));
     }
 
     #[test]
