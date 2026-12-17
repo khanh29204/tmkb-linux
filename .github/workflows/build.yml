@@ -1,9 +1,17 @@
 name: Build packages
 
+# Releases build on a tag. A tag run can only reuse caches saved on main, so
+# main runs too, but only when third-party dependencies or the build itself
+# change, and then only to fill the cache: no packages, no release.
 on:
   push:
-    branches: [main]
     tags: ['v*']
+    branches: [main]
+    paths:
+      - Cargo.lock
+      - app/package-lock.json
+      - .github/**
+      - packaging/**
   workflow_dispatch:
 
 permissions:
@@ -14,10 +22,26 @@ jobs:
     name: Check ref
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.warm.outputs.cache-hit != 'true' }}
+      hash: ${{ steps.deps.outputs.hash }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Dependency hash
+        id: deps
+        run: echo "hash=$(sh .github/scripts/deps-hash.sh)" >> "$GITHUB_OUTPUT"
+      # On main, skip the build when the cache for these dependencies is
+      # already there. A version bump changes Cargo.lock but not this hash.
+      - name: Cache already filled?
+        id: warm
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/restore@v4
+        with:
+          path: .warm
+          key: warm-${{ steps.deps.outputs.hash }}
+          lookup-only: true
       - name: Tag must be on main and match the version
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
@@ -32,6 +56,7 @@ jobs:
   deb:
     name: Debian/Ubuntu (.deb)
     needs: gate
+    if: needs.gate.outputs.build == 'true'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +85,7 @@ jobs:
       - name: Build .deb
         run: sh packaging/build-deb.sh
       - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
         with:
           name: tmkb-deb
           path: target/release/bundle/deb/*.deb
@@ -68,6 +94,7 @@ jobs:
   arch:
     name: Arch Linux (.pkg.tar.zst)
     needs: gate
+    if: needs.gate.outputs.build == 'true'
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
@@ -90,10 +117,23 @@ jobs:
       - name: Build package
         run: CI_CACHE="$PWD/.ci-cache" sh packaging/arch/ci-build.sh
       - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
         with:
           name: tmkb-arch
           path: dist/*.pkg.tar.zst
           if-no-files-found: error
+
+  warm:
+    name: Mark cache filled
+    if: github.ref == 'refs/heads/main'
+    needs: [gate, deb, arch]
+    runs-on: ubuntu-latest
+    steps:
+      - run: mkdir .warm
+      - uses: actions/cache/save@v4
+        with:
+          path: .warm
+          key: warm-${{ needs.gate.outputs.hash }}
 
   release:
     name: GitHub Release
