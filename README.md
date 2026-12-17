@@ -20,7 +20,7 @@ Start with the read-only commands below.
 | Music mode | ✓ (PulseAudio/PipeWire monitor, own visual) |
 | Disable Win / Alt+Tab / Alt+F4 | ✓ |
 | Profiles | ✓ export/import as JSON |
-| Firmware update | backup + flash a file through the bootloader |
+| Firmware update | off for the T63 (see below) |
 | DKS / actuation | ✗ not in this protocol |
 
 ## Install
@@ -82,8 +82,9 @@ Add `--dry-run` to print the packets instead of sending them.
 - Always run `tmkb firmware backup` and keep the file before flashing.
 - `flash` only takes an image of the exact flash size that starts with a
   valid reset vector, then reads it back to verify.
-- The flash layout (61 440 bytes, SH68F90) is assumed from boards with the same
-  USB id. If backup reports a different size or fails, stop.
+- Off for the T63: its FCC internal photos show a BYK916 controller, not the
+  SinoWealth SH68F90 this bootloader code was written for. `tmkb firmware`
+  refuses until a model file has a confirmed flash layout.
 - Kemove's own updater is Windows-only and is not used.
 
 ## Build from source

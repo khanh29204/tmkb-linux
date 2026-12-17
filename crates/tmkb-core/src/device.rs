@@ -102,4 +102,27 @@ mod tests {
         assert_eq!(slots.len(), 63);
         assert!(slots.iter().all(|&s| s < crate::g5kb::MATRIX_SLOTS));
     }
+
+    // Slot = column * 6 + row + 1. On the keyboard, columns run left to
+    // right, so within a row the slot must grow with x. Getting this wrong
+    // sent remaps to the wrong key (RShift and / were swapped).
+    #[test]
+    fn t63_slots_follow_matrix_columns() {
+        let d = super::find("tmkb-t63").unwrap();
+        for row in 0..5 {
+            let mut keys: Vec<_> = d.keys.iter().filter(|k| k.y as usize == row).collect();
+            keys.sort_by(|a, b| a.x.partial_cmp(&b.x).unwrap());
+            for k in &keys {
+                assert_eq!((k.slot() - 1) % 6, row, "{} is not in matrix row {row}", k.label);
+            }
+            for w in keys.windows(2) {
+                assert!(w[0].slot() < w[1].slot(), "{} and {} are out of column order", w[0].label, w[1].label);
+            }
+        }
+        let slot = |l: &str| d.keys.iter().filter(|k| k.label == l).map(|k| k.slot()).collect::<Vec<_>>();
+        assert_eq!(slot("/"), [88]);
+        assert_eq!(slot("←"), [65]);
+        assert_eq!(slot("↓"), [83]);
+        assert_eq!(slot("→"), [89]);
+    }
 }

@@ -27,8 +27,13 @@ live keyboard yet, so treat every byte as "matches the Windows code", not
   data starts at byte 8.
 - The DLL waits 20 ms before each report (7 ms for music frames) and retries a
   failed set three times, 50 ms apart.
-- Multi-board keyboards split the argument: `a = arg & 0xf`, `b = (arg >> 4) & 3`.
-  The T63 is not one.
+- Multi-board mode splits the argument: `a = arg & 0xf`, `b = (arg >> 4) & 3`.
+  The Windows app calls `SetMultiBoard` right after every `OpenDevice`, so it is
+  always on. For the matrix the app passes `arg = (profile << 4) | layer`, with
+  `profile` = the profile picked in the app minus 1 and `layer = 0`.
+- The T63 has five on-board profiles (Fn+Q/W/E/R = 1-4, Fn+T = 0; hold Fn to
+  see which key lights). Two bits of `b` can only reach four of them; which
+  ones is not confirmed yet.
 
 ## Commands
 
@@ -38,11 +43,11 @@ live keyboard yet, so treat every byte as "matches the Windows code", not
 | 0x03 | key matrix of layer `a`       | 126 × 4 = 504     |
 | 0x04 | config table                  | 128               |
 | 0x05 | macros                        | ≤ 4096            |
-| 0x06 | per-key colors of custom profile `a` (0–5) | 378 = B[126] G[126] R[126] |
-| 0x08 | music frame, write only       | 378 = 126 × [B, G, R] |
-| 0x0a | color of each light mode      | 420 = 20 × 21; mode `m` color at `m*21` as [B, G, R] |
+| 0x06 | per-key colors of custom profile `a` (0–5) | 378 = R[126] G[126] B[126] |
+| 0x08 | music frame, write only       | 378 = 126 × [R, G, B] |
+| 0x0a | color of each light mode      | 420 = 20 × 21; mode `m` color at `m*21` as [R, G, B] |
 
-Color byte order is BGR going by the DLL's own log labels ("B:", "G:", "R:").
+Color byte order is R, G, B. Checked on a real T63 for per-key colors (command 6: R[126], G[126], B[126]); the mode colors and music frames are assumed to use the same order.
 
 ## Config table (0x04)
 
@@ -63,7 +68,7 @@ only) 80 ms later the mode color table.
 
 ## Key matrix slots (0x03)
 
-Slot = `key_index` from the Windows layout (126 slots, the T63 uses 63). Checked against a real T63: its default map puts Esc in slot 1, Tab in 2, CapsLock in 3, LShift in 4 and LCtrl in 5. Each slot is 4 bytes:
+Slot = `key_index` from the Windows layout (126 slots, the T63 uses 63). Checked against a real T63: its default map puts Esc in slot 1, Tab in 2, CapsLock in 3, LShift in 4 and LCtrl in 5. In general slot = `column × 6 + row + 1`, and columns run left to right on the board. On the T63 that puts RShift in 64, `/` in 88, ← in 65, ↓ in 83 and → in 89; a swap of RShift and `/` made with the Windows app changed exactly slots 64 and 88. Each slot is 4 bytes:
 
 | bytes                 | action |
 |-----------------------|--------|
@@ -90,8 +95,10 @@ Types: 1 key (HID code), 2 mouse buttons (bits 1, 2, 4, 8, 16), 5 wheel
 ## Firmware
 
 The Windows app does not flash firmware itself; it downloads a separate
-Windows updater. tmkb uses the SinoWealth ISP bootloader instead (protocol
-from sinowealth-kb-tool):
+Windows updater. tmkb has SinoWealth ISP bootloader code (protocol from
+sinowealth-kb-tool), but it is off for the T63: the FCC internal photos
+(FCC ID 2A6LZ-T63) show a BYK916 controller, so the steps below do not apply
+to it:
 
 1. Feature report `[5, 0x75, 0, 0, 0, 0]` to the keyboard; it comes back as
    `0603:1020` or `0603:1021`, interface 0.
