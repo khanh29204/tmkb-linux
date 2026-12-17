@@ -52,6 +52,13 @@ sudo apt install ./target/release/bundle/deb/*.deb
 Cả hai gói đều cài `70-tmkb.rules` để user thường mở được bàn phím mà không
 cần root. Rút ra cắm lại bàn phím một lần sau khi cài.
 
+## Ứng dụng giao diện
+
+Sau khi cài, mở **TMKB** trong menu ứng dụng, hoặc chạy `tmkb-app`.
+Nếu chưa cắm bàn phím, app mở ở chế độ demo và không gửi gì xuống.
+Nếu cửa sổ trắng trơn (gặp với một số driver GPU và WebKitGTK), thử
+`WEBKIT_DISABLE_DMABUF_RENDERER=1 tmkb-app`.
+
 ## Dòng lệnh
 
 ```sh

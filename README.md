@@ -50,6 +50,13 @@ sudo apt install ./target/release/bundle/deb/*.deb
 Both packages install `70-tmkb.rules`, which lets your user open the keyboard
 without root. Replug the keyboard once after installing.
 
+## Desktop app
+
+After installing, open **TMKB** from your app menu, or run `tmkb-app`.
+Without a keyboard plugged in it opens in a demo mode that sends nothing.
+If the window stays blank (seen with some GPU drivers and WebKitGTK), try
+`WEBKIT_DISABLE_DMABUF_RENDERER=1 tmkb-app`.
+
 ## Command line
 
 ```sh

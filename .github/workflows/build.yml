@@ -63,10 +63,15 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install git
-        run: pacman -Syu --noconfirm git
+        run: pacman -Syu --noconfirm git zstd
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .ci-cache
+          key: arch-${{ hashFiles('Cargo.lock', 'app/package-lock.json') }}
+          restore-keys: arch-
       - name: Build package
-        run: sh packaging/arch/ci-build.sh
+        run: CI_CACHE="$PWD/.ci-cache" sh packaging/arch/ci-build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: tmkb-arch
