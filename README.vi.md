@@ -1,0 +1,98 @@
+# tmkb-linux
+
+English: [README.md](README.md)
+
+Phần mềm cấu hình bàn phím **TMKB / Kemove T63** cho Linux, viết để hoạt động
+giống bản Windows chính hãng. Gồm thư viện lõi viết bằng Rust, lệnh `tmkb` và
+ứng dụng desktop giao diện Material 3 Expressive ([M3E](https://github.com/matraic/m3e)
+chạy trên Tauri). Ưu tiên Arch và Debian/Ubuntu. Giao diện tự chuyển sang tiếng
+Việt khi hệ thống dùng tiếng Việt.
+
+**Tình trạng:** dựng lại từ mã của bản Windows, chưa thử trên bàn phím thật.
+Nên bắt đầu bằng các lệnh chỉ đọc ở dưới.
+
+## Tính năng
+
+| Bản Windows                                  | tmkb |
+|----------------------------------------------|------|
+| Hiệu ứng đèn, độ sáng, tốc độ, màu           | ✓ |
+| Màu từng phím (6 profile tùy chỉnh)          | ✓ |
+| Gán phím: phím, tổ hợp, chuột, media, macro, Fn | ✓ |
+| Macro (ghi hoặc chỉnh tay)                   | ✓ |
+| Chế độ nhạc                                  | ✓ (nghe từ monitor PulseAudio/PipeWire, hiệu ứng riêng) |
+| Khóa Win / Alt+Tab / Alt+F4                  | ✓ |
+| Profile                                      | ✓ xuất/nhập file JSON |
+| Cập nhật firmware                            | sao lưu + nạp file qua bootloader |
+| DKS / hành trình phím                        | ✗ giao thức này không có |
+
+## Cài đặt
+
+### Gói dựng sẵn
+
+Mỗi lần đẩy lên `main`, GitHub Actions build một gói `.deb` và một gói Arch.
+Tải ở mục Artifacts của lần chạy đó trong tab Actions.
+
+### Arch
+
+```sh
+cd packaging/arch && makepkg -si
+```
+
+### Debian / Ubuntu
+
+```sh
+sudo apt install cargo npm libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libudev-dev libpulse-dev
+packaging/build-deb.sh
+sudo apt install ./target/release/bundle/deb/*.deb
+```
+
+Cả hai gói đều cài `70-tmkb.rules` để user thường mở được bàn phím mà không
+cần root. Rút ra cắm lại bàn phím một lần sau khi cài.
+
+## Dòng lệnh
+
+```sh
+tmkb list                          # các mẫu hỗ trợ và mẫu đang cắm
+tmkb backup settings.json          # đọc toàn bộ cấu hình, không ghi gì
+tmkb light get
+tmkb light set --mode 1 --brightness 4 --color '#ff8800'
+tmkb light set --mode 3 --speed 2  # không có --color: cầu vồng
+tmkb color set all '#00aaff' --profile 0
+tmkb key set CapsLock '{"type":"key","hid":41,"mods":0}'   # CapsLock -> Esc
+tmkb key reset
+tmkb lock --win true
+tmkb macro examples/macros.json   # xem file này để biết định dạng
+tmkb music
+tmkb firmware backup t63.bin
+tmkb firmware flash new.bin        # bắt gõ câu xác nhận
+```
+
+Thêm `--dry-run` để in ra các gói tin thay vì gửi xuống bàn phím.
+
+## Firmware: đọc trước khi làm
+
+- Luôn chạy `tmkb firmware backup` và giữ file trước khi nạp.
+- `flash` chỉ nhận file đúng kích thước bộ nhớ flash và có reset vector hợp
+  lệ, nạp xong sẽ đọc lại để kiểm tra.
+- Bố cục flash (61 440 byte, chip SH68F90) là suy ra từ các bàn phím cùng USB
+  id. Nếu backup báo kích thước khác hoặc lỗi thì dừng lại.
+- Không dùng trình cập nhật của Kemove (chỉ chạy trên Windows).
+
+## Build từ mã nguồn
+
+```sh
+cargo test -p tmkb-core
+cargo build --release -p tmkb-cli
+cd app && npm ci && npx tauri dev
+```
+
+## Thêm bàn phím khác
+
+Mỗi mẫu là một file JSON trong `devices/`. Bàn phím dùng cùng giao thức chỉ
+cần thêm file có USB id, vị trí phím và các chế độ đèn. Xem
+[docs/PROTOCOL.md](docs/PROTOCOL.md).
+
+## Giấy phép
+
+MIT. Xem [THIRD_PARTY.md](THIRD_PARTY.md) về mã và thư viện được dùng. Dự án
+không liên quan đến Kemove hay TMKB.

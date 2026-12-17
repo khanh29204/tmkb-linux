@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Hello",
+    "events": [
+      { "input": { "kind": "key", "hid": 11 }, "pressed": true, "delay_ms": 20 },
+      { "input": { "kind": "key", "hid": 11 }, "pressed": false, "delay_ms": 20 },
+      { "input": { "kind": "key", "hid": 12 }, "pressed": true, "delay_ms": 20 },
+      { "input": { "kind": "key", "hid": 12 }, "pressed": false, "delay_ms": 20 }
+    ]
+  }
+]

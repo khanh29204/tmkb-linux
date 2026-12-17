@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TMKB",
+  "version": "0.1.0",
+  "identifier": "io.github.khanh29204.tmkb",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "TMKB",
+        "width": 1180,
+        "height": 760,
+        "minWidth": 960,
+        "minHeight": 620
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb"
+    ],
+    "category": "Utility",
+    "shortDescription": "Keyboard configuration for TMKB/Kemove T63",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png"
+    ],
+    "linux": {
+      "deb": {
+        "depends": [
+          "libpulse0"
+        ],
+        "files": {
+          "/usr/lib/udev/rules.d/70-tmkb.rules": "../../packaging/udev/70-tmkb.rules",
+          "/usr/bin/tmkb": "../../target/release/tmkb"
+        },
+        "postInstallScript": "../../packaging/debian/postinst"
+      }
+    },
+    "license": "MIT",
+    "homepage": "https://github.com/khanh29204/tmkb-linux",
+    "publisher": "khanh29204"
+  }
+}

@@ -1,0 +1,19 @@
+[package]
+name = "tmkb-core"
+description = "Protocol and device definitions for TMKB/Kemove (SinoWealth) keyboards"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+hidapi.workspace = true
+libpulse-binding = { version = "2", optional = true }
+libpulse-simple-binding = { version = "2", optional = true }
+
+[features]
+default = ["music"]
+# Music mode: reads what the computer plays (PulseAudio or PipeWire-Pulse monitor).
+music = ["dep:libpulse-binding", "dep:libpulse-simple-binding"]
