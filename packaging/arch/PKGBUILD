@@ -11,6 +11,8 @@ makedepends=('cargo' 'npm' 'git')
 source=("$pkgname::git+$url.git#tag=v$pkgver")
 sha256sums=('SKIP')
 install=tmkb-linux.install
+# No separate -debug package.
+options=('!debug')
 # CI points this at a cached directory; a normal build uses target/.
 _target="${CARGO_TARGET_DIR:-target}"
 
