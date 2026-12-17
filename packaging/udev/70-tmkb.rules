@@ -1,0 +1,8 @@
+# Let the logged-in user talk to TMKB/Kemove keyboards without root.
+
+# TMKB T63 (Kemove), normal mode
+KERNEL=="hidraw*", ATTRS{idVendor}=="258a", ATTRS{idProduct}=="010c", TAG+="uaccess"
+
+# SinoWealth bootloader the keyboard switches to for firmware backup/flash
+KERNEL=="hidraw*", ATTRS{idVendor}=="0603", ATTRS{idProduct}=="1020", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="0603", ATTRS{idProduct}=="1021", TAG+="uaccess"

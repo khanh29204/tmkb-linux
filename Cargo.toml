@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/tmkb-core", "crates/tmkb-cli", "app/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/khanh29204/tmkb-linux"
+
+[workspace.dependencies]
+tmkb-core = { path = "crates/tmkb-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+hidapi = { version = "2", default-features = false, features = ["linux-native"] }

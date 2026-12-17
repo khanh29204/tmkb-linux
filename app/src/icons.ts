@@ -1,0 +1,19 @@
+// SVG icons registered with m3e-icon, so the app needs no icon font download.
+import "@m3e/icons/outlined/lightbulb";
+import "@m3e/icons/outlined/palette";
+import "@m3e/icons/outlined/keyboard";
+import "@m3e/icons/outlined/smart_toy";
+import "@m3e/icons/outlined/music_note";
+import "@m3e/icons/outlined/memory";
+import "@m3e/icons/outlined/settings";
+import "@m3e/icons/outlined/refresh";
+import "@m3e/icons/outlined/save";
+import "@m3e/icons/outlined/upload";
+import "@m3e/icons/outlined/download";
+import "@m3e/icons/outlined/play_arrow";
+import "@m3e/icons/outlined/stop";
+import "@m3e/icons/outlined/add";
+import "@m3e/icons/outlined/delete";
+import "@m3e/icons/outlined/restart_alt";
+import "@m3e/icons/outlined/fiber_manual_record";
+import "@m3e/icons/outlined/warning";

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TMKB
+Comment=Configure TMKB/Kemove keyboards
+Exec=tmkb-app
+Icon=io.github.khanh29204.tmkb
+Categories=Utility;Settings;HardwareSettings;
+Terminal=false

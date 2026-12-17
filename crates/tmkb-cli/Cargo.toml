@@ -1,0 +1,16 @@
+[package]
+name = "tmkb-cli"
+description = "Command line tool for TMKB/Kemove keyboards"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "tmkb"
+path = "src/main.rs"
+
+[dependencies]
+tmkb-core.workspace = true
+hidapi.workspace = true
+serde_json.workspace = true
+clap = { version = "4", features = ["derive"] }
