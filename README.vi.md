@@ -29,8 +29,11 @@ Nên bắt đầu bằng các lệnh chỉ đọc ở dưới.
 
 ### Gói dựng sẵn
 
-Mỗi lần đẩy lên `main`, GitHub Actions build một gói `.deb` và một gói Arch.
-Tải ở mục Artifacts của lần chạy đó trong tab Actions.
+Tải gói `.deb` và gói Arch ở [Releases](https://github.com/khanh29204/tmkb-linux/releases).
+Mỗi lần đẩy lên `main` cũng build cả hai, nằm ở mục Artifacts của lần chạy trong tab Actions.
+
+Để ra bản mới: đặt cùng một số phiên bản trong `Cargo.toml` và `packaging/arch/PKGBUILD`,
+merge vào `main`, rồi push tag dạng `v0.1.0` từ một commit trên `main`.
 
 ### Arch
 

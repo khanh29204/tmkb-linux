@@ -27,8 +27,11 @@ Start with the read-only commands below.
 
 ### Prebuilt packages
 
-Each push to `main` builds a `.deb` and an Arch package with GitHub Actions.
-Download them from the run's Artifacts on the Actions tab.
+Download the `.deb` and the Arch package from [Releases](https://github.com/khanh29204/tmkb-linux/releases).
+Each push to `main` also builds both, as Artifacts of the run on the Actions tab.
+
+To release, set the same version in `Cargo.toml` and `packaging/arch/PKGBUILD`,
+merge to `main`, then push a tag such as `v0.1.0` from a commit on `main`.
 
 ### Arch
 
