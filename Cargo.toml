@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/tmkb-core", "crates/tmkb-cli", "app/src-tauri"]
 
 [workspace.package]
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/khanh29204/tmkb-linux"

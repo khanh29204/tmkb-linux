@@ -145,6 +145,19 @@ impl Layer {
     }
 }
 
+
+/// Default slot value the Windows app writes for a key with HID usage `hid`.
+pub fn default_action(hid: u8) -> KeyAction {
+    // The Windows layouts give the Fn key the code 0xAF, which is no HID key.
+    if hid == 0xaf {
+        KeyAction::Fn { variant: 0 }
+    } else if (0xe0..=0xe7).contains(&hid) {
+        KeyAction::Key { hid: 0, mods: 1 << (hid - 0xe0) }
+    } else {
+        KeyAction::Key { hid, mods: 0 }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -155,6 +168,7 @@ mod tests {
         assert_eq!(KeyAction::decode(0x83010002u32.to_le_bytes()), KeyAction::Consumer { usage: 0x183 });
         assert_eq!(KeyAction::decode(0x21020002u32.to_le_bytes()), KeyAction::Consumer { usage: 0x221 });
         assert_eq!(KeyAction::decode(0x10du32.to_le_bytes()), KeyAction::Fn { variant: 1 });
+        assert_eq!(default_action(0xaf), KeyAction::Fn { variant: 0 });
         for a in [
             KeyAction::Key { hid: 0x29, mods: 0 },
             KeyAction::Key { hid: 0x04, mods: modifier::LCTRL | modifier::LSHIFT },
@@ -168,14 +182,5 @@ mod tests {
         }
         // Mouse table from SetKey: app index 3 -> code 5, 4 -> code 4.
         assert_eq!(KeyAction::Mouse { button: MouseButton::Back }.encode(), [1, 5, 1, 0]);
-    }
-}
-
-/// Default slot value the Windows app writes for a key with HID usage `hid`.
-pub fn default_action(hid: u8) -> KeyAction {
-    if (0xe0..=0xe7).contains(&hid) {
-        KeyAction::Key { hid: 0, mods: 1 << (hid - 0xe0) }
-    } else {
-        KeyAction::Key { hid, mods: 0 }
     }
 }

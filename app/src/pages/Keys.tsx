@@ -6,7 +6,7 @@ import { M3eOption } from "@m3e/react/option";
 import { M3eFormField } from "@m3e/react/form-field";
 import { M3eCheckbox } from "@m3e/react/checkbox";
 import { M3eIcon } from "@m3e/react/icon";
-import { api, type KeyAction, type Macro, type MouseButton } from "../api";
+import { api, slot, type KeyAction, type Macro, type MouseButton } from "../api";
 import type { PageProps } from "../App";
 import { Keyboard } from "../Keyboard";
 import { CONSUMER, HID_KEYS, MODS, actionLabel } from "../hid";
@@ -58,14 +58,17 @@ export function Keys({ status }: PageProps) {
         keys={keys}
         selected={cur === undefined ? undefined : new Set([cur])}
         onKey={(s) => setCur(s)}
-        label={(k) => label(k.index - 1)}
+        label={(k) => label(slot(k))}
         fill={(s) => (changes.has(s) ? "var(--md-sys-color-tertiary)" : undefined)}
       />
       {a === undefined ? (
         <p className="hint">{t.pickKey}</p>
       ) : (
         <div className="editor">
-          <h2>{keys.find((k) => k.index - 1 === cur)?.label}</h2>
+          <h2>
+            {keys.find((k) => slot(k) === cur)?.label}
+            <span className="hint"> · {actionLabel(a)}</span>
+          </h2>
           <M3eSegmentedButton>
             {KINDS.map(([k, n]) => (
               <M3eButtonSegment key={k} checked={a.type === k} onClick={() => setKind(k)}>

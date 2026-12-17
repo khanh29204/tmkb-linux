@@ -57,4 +57,4 @@ export const toHex = (c: Rgb) => "#" + [c.r, c.g, c.b].map((v) => v.toString(16)
 export const fromHex = (s: string): Rgb => ({
   r: parseInt(s.slice(1, 3), 16), g: parseInt(s.slice(3, 5), 16), b: parseInt(s.slice(5, 7), 16),
 });
-export const slot = (k: KeyDef) => k.index - 1;
+export const slot = (k: KeyDef) => k.index;

@@ -7,7 +7,8 @@ use crate::Error;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct KeyDef {
-    /// `key_index` of the Windows layout; matrix slot = index - 1.
+    /// `key_index` of the Windows layout, which is also the matrix slot
+    /// (checked against a real T63's default key map).
     pub index: u8,
     /// HID usage the key sends by default.
     pub hid: u8,
@@ -20,7 +21,7 @@ pub struct KeyDef {
 
 impl KeyDef {
     pub fn slot(&self) -> usize {
-        self.index as usize - 1
+        self.index as usize
     }
 }
 
@@ -91,14 +92,14 @@ mod tests {
     #[test]
     fn t63_loads() {
         let d = super::find("tmkb-t63").unwrap();
-        assert_eq!(d.keys.len(), 68);
+        assert_eq!(d.keys.len(), 63);
         assert_eq!((d.vendor_id, d.product_id), (0x258a, 0x010c));
         let esc = &d.keys[0];
-        assert_eq!((esc.hid, esc.slot()), (0x29, 0));
+        assert_eq!((esc.hid, esc.slot()), (0x29, 1));
         let mut slots: Vec<_> = d.keys.iter().map(|k| k.slot()).collect();
         slots.sort();
         slots.dedup();
-        assert_eq!(slots.len(), 68);
+        assert_eq!(slots.len(), 63);
         assert!(slots.iter().all(|&s| s < crate::g5kb::MATRIX_SLOTS));
     }
 }
