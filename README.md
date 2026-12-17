@@ -4,10 +4,7 @@ Linux app for **TMKB / Kemove T63** keyboards, written to behave like the
 official Windows software. Rust core, a `tmkb` command, and a desktop app with
 a Material 3 Expressive UI ([M3E](https://github.com/matraic/m3e) on Tauri).
 
-> **Tiếng Việt:** Phần mềm cấu hình bàn phím TMKB/Kemove T63 cho Linux
-> (ưu tiên Arch và Debian/Ubuntu): đèn, màu từng phím, gán phím, macro,
-> chế độ nhạc, khóa phím Win/Alt+Tab/Alt+F4, sao lưu và nạp firmware.
-> Giao diện tự chuyển sang tiếng Việt khi hệ thống dùng tiếng Việt.
+Tiếng Việt: [README.vi.md](README.vi.md)
 
 **Status:** built from the Windows code, not yet tested on a real keyboard.
 Start with the read-only commands below.
@@ -27,6 +24,11 @@ Start with the read-only commands below.
 | DKS / actuation | ✗ not in this protocol |
 
 ## Install
+
+### Prebuilt packages
+
+Each push to `main` builds a `.deb` and an Arch package with GitHub Actions.
+Download them from the run's Artifacts on the Actions tab.
 
 ### Arch
 
