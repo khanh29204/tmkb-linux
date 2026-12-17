@@ -1,12 +1,12 @@
 html, body, #root { height: 100%; margin: 0; }
 body { font-family: "Roboto Flex", Roboto, "Noto Sans", system-ui, sans-serif; }
-.shell { display: flex; height: 100vh; }
+.shell { display: flex; height: 100vh; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
 .rail { flex: none; }
 main { flex: 1; overflow: auto; padding: 16px 28px 28px; display: flex; flex-direction: column; gap: 16px; }
 header { display: flex; align-items: center; justify-content: space-between; }
 h1 { font: var(--md-sys-typescale-headline-medium-font, 400 28px/36px sans-serif); margin: 0; }
 h2 { font: var(--md-sys-typescale-title-large-font, 400 22px/28px sans-serif); margin: 0; }
-.banner { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); padding: 12px 16px; border-radius: 16px; }
+.banner { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); padding: 12px 16px; border-radius: 16px; }
 .hint { color: var(--md-sys-color-on-surface-variant); margin: 0; }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .row { display: flex; align-items: center; gap: 12px; }
@@ -28,6 +28,7 @@ input.name, input[type="number"], select {
   border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; padding: 8px 12px;
 }
 input[type="number"] { width: 96px; }
+input:focus-visible, select:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 1px; }
 table.events { border-collapse: collapse; width: 100%; }
 table.events th, table.events td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
 code { background: var(--md-sys-color-surface-container-highest); padding: 2px 6px; border-radius: 6px; }
@@ -38,4 +39,5 @@ svg.kb { width: 100%; max-width: 1000px; user-select: none; }
 .kb .key.click { cursor: pointer; }
 .kb .key.click:hover rect:first-of-type { fill: var(--md-sys-color-surface-container-highest); }
 .kb .key.sel rect:first-of-type { fill: var(--md-sys-color-primary-container); stroke: var(--md-sys-color-primary); stroke-width: 2; }
+.kb .key.sel text { fill: var(--md-sys-color-on-primary-container); }
 .kb text { fill: var(--md-sys-color-on-surface); text-anchor: middle; dominant-baseline: middle; font-family: inherit; pointer-events: none; }

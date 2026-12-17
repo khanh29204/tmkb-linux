@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { M3eTheme } from "@m3e/react/theme";
 import { M3eNavRail } from "@m3e/react/nav-rail";
 import { M3eNavItem } from "@m3e/react/nav-bar";
 import { M3eIcon } from "@m3e/react/icon";
@@ -43,29 +42,27 @@ export function App() {
 
   const Page = PAGES.find((p) => p.id === page)!.El;
   return (
-    <M3eTheme color="#4a5c92" scheme="auto" motion="expressive">
-      <div className="shell">
-        <M3eNavRail mode="expanded" className="rail">
-          {PAGES.map((p) => (
-            <M3eNavItem key={p.id} selected={page === p.id} onClick={() => setPage(p.id)}>
-              <M3eIcon slot="icon" name={p.icon} />
-              {p.label}
-            </M3eNavItem>
-          ))}
-        </M3eNavRail>
-        <main>
-          <header>
-            <h1>{status?.device.name ?? "TMKB"}</h1>
-            <M3eButton variant="tonal" onClick={connect}>
-              <M3eIcon slot="icon" name="refresh" />
-              {t.reconnect}
-            </M3eButton>
-          </header>
-          {status?.demo && <div className="banner">{t.demo}</div>}
-          {status && <Page key={page + gen} status={status} onReconnect={connect} />}
-        </main>
-      </div>
-    </M3eTheme>
+    <div className="shell">
+      <M3eNavRail mode="expanded" className="rail">
+        {PAGES.map((p) => (
+          <M3eNavItem key={p.id} selected={page === p.id} onClick={() => setPage(p.id)}>
+            <M3eIcon slot="icon" name={p.icon} />
+            {p.label}
+          </M3eNavItem>
+        ))}
+      </M3eNavRail>
+      <main>
+        <header>
+          <h1>{status?.device.name ?? "TMKB"}</h1>
+          <M3eButton variant="tonal" onClick={connect}>
+            <M3eIcon slot="icon" name="refresh" />
+            {t.reconnect}
+          </M3eButton>
+        </header>
+        {status?.demo && <div className="banner">{t.demo}</div>}
+        {status && <Page key={page + gen} status={status} onReconnect={connect} />}
+      </main>
+    </div>
   );
 }
 

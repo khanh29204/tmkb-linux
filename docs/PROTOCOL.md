@@ -63,7 +63,7 @@ only) 80 ms later the mode color table.
 
 ## Key matrix slots (0x03)
 
-Slot = key index − 1 (126 slots, the T63 uses 68). Each slot is 4 bytes:
+Slot = `key_index` from the Windows layout (126 slots, the T63 uses 63). Checked against a real T63: its default map puts Esc in slot 1, Tab in 2, CapsLock in 3, LShift in 4 and LCtrl in 5. Each slot is 4 bytes:
 
 | bytes                 | action |
 |-----------------------|--------|

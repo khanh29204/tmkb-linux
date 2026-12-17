@@ -6,7 +6,9 @@
     <title>TMKB</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Direct child of body, so the theme also paints html/body, sets color-scheme
+         for native controls and covers anything rendered outside #root. -->
+    <m3e-theme color="#4a5c92" scheme="auto" motion="expressive"><div id="root"></div></m3e-theme>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

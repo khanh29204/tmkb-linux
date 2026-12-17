@@ -154,6 +154,10 @@ impl Keyboard {
     }
 
     pub fn layer(&self, layer: u8) -> Result<Layer, Error> {
+        // Demo mode reads only zeros; show the default map so the Keys page has labels.
+        if self.is_dry_run() && layer == 0 {
+            return Ok(self.default_layer());
+        }
         Ok(Layer::from_bytes(&self.proto.get_matrix(0, layer)?))
     }
 
