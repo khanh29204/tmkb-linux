@@ -3376,7 +3376,7 @@ dependencies = [
 
 [[package]]
 name = "tmkb-app"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hidapi",
  "serde",
@@ -3389,7 +3389,7 @@ dependencies = [
 
 [[package]]
 name = "tmkb-cli"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "clap",
  "hidapi",
@@ -3399,7 +3399,7 @@ dependencies = [
 
 [[package]]
 name = "tmkb-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hidapi",
  "libpulse-binding",
