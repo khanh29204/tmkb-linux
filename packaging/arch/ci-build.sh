@@ -7,7 +7,10 @@ repo="$(pwd)"
 pacman -Syu --noconfirm --needed base-devel git rust npm webkit2gtk-4.1 gtk3 libpulse systemd-libs
 git config --system --add safe.directory '*'
 useradd -m builder 2>/dev/null || true
-work="$(mktemp -d)"
+# A fixed build directory: a path that changes every run can end up in the
+# compiler flags and force every dependency to build again.
+work=/tmp/tmkb-build
+rm -rf "$work" && mkdir -p "$work"
 cp packaging/arch/PKGBUILD packaging/arch/tmkb-linux.install "$work/"
 # Build the checked-out commit instead of the release tag.
 sed -i "s|^source=.*|source=(\"\$pkgname::git+file://$repo#commit=$(git rev-parse HEAD)\")|" "$work/PKGBUILD"
@@ -20,6 +23,14 @@ if [ -n "${CI_CACHE:-}" ]; then
   envs="CARGO_HOME=$CI_CACHE/cargo npm_config_cache=$CI_CACHE/npm CARGO_TARGET_DIR=$CI_CACHE/target"
 fi
 su builder -c "cd '$work' && env $envs makepkg --noconfirm"
+# Keep only third-party build output in the cache; our own crates change
+# every commit and would only make the cache bigger.
+if [ -n "${CI_CACHE:-}" ]; then
+  for p in release debug; do
+    rm -rf "$CI_CACHE/target/$p/incremental" "$CI_CACHE/target/$p"/deps/*tmkb* \
+      "$CI_CACHE/target/$p"/.fingerprint/tmkb-* "$CI_CACHE/target/$p"/build/tmkb-*
+  done
+fi
 mkdir -p dist
 cp "$work"/*.pkg.tar.zst dist/
 ls -1 dist

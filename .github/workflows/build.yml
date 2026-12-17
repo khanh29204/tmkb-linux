@@ -42,9 +42,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
+      - name: Dependency hash
+        id: deps
+        run: echo "hash=$(sh .github/scripts/deps-hash.sh)" >> "$GITHUB_OUTPUT"
+      # setup-node's own npm cache is keyed on the whole package-lock.json, so a
+      # version bump missed it. This key ignores our own version.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ steps.deps.outputs.hash }}
+          restore-keys: npm-
       - uses: dtolnay/rust-toolchain@stable
+      # rust-cache already leaves our own crates' versions out of its key.
       - uses: Swatinem/rust-cache@v2
       - name: Test
         run: cargo test -p tmkb-core
@@ -62,14 +71,22 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
-      - name: Install git
-        run: pacman -Syu --noconfirm git zstd
+      - name: Install git and Rust
+        run: pacman -Syu --noconfirm --needed git zstd rust
       - uses: actions/checkout@v4
+      # Key on the Rust version and third-party dependencies only, so a version
+      # bump of this project reuses the cache instead of building it again.
+      - name: Cache key
+        id: deps
+        run: |
+          echo "rustc=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+          echo "hash=$(sh .github/scripts/deps-hash.sh)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         with:
           path: .ci-cache
-          key: arch-${{ hashFiles('Cargo.lock', 'app/package-lock.json') }}
-          restore-keys: arch-
+          key: arch-${{ steps.deps.outputs.rustc }}-${{ steps.deps.outputs.hash }}
+          restore-keys: |
+            arch-${{ steps.deps.outputs.rustc }}-
       - name: Build package
         run: CI_CACHE="$PWD/.ci-cache" sh packaging/arch/ci-build.sh
       - uses: actions/upload-artifact@v4
