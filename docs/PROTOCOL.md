@@ -38,11 +38,11 @@ live keyboard yet, so treat every byte as "matches the Windows code", not
 | 0x03 | key matrix of layer `a`       | 126 × 4 = 504     |
 | 0x04 | config table                  | 128               |
 | 0x05 | macros                        | ≤ 4096            |
-| 0x06 | per-key colors of custom profile `a` (0–5) | 378 = B[126] G[126] R[126] |
-| 0x08 | music frame, write only       | 378 = 126 × [B, G, R] |
-| 0x0a | color of each light mode      | 420 = 20 × 21; mode `m` color at `m*21` as [B, G, R] |
+| 0x06 | per-key colors of custom profile `a` (0–5) | 378 = R[126] G[126] B[126] |
+| 0x08 | music frame, write only       | 378 = 126 × [R, G, B] |
+| 0x0a | color of each light mode      | 420 = 20 × 21; mode `m` color at `m*21` as [R, G, B] |
 
-Color byte order is BGR going by the DLL's own log labels ("B:", "G:", "R:").
+Color byte order is R, G, B. Checked on a real T63 for per-key colors (command 6: R[126], G[126], B[126]); the mode colors and music frames are assumed to use the same order.
 
 ## Config table (0x04)
 

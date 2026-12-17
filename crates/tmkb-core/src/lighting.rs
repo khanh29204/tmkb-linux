@@ -131,44 +131,45 @@ impl Config {
     }
 }
 
-/// Color of each built-in mode: 21 bytes per mode, first three are B, G, R.
+/// Color of each built-in mode: 21 bytes per mode, first three are R, G, B.
 pub fn mode_color(table: &[u8], mode: u8) -> Rgb {
     let i = mode as usize * MODE_COLOR_STRIDE;
-    Rgb { b: table[i], g: table[i + 1], r: table[i + 2] }
+    Rgb { r: table[i], g: table[i + 1], b: table[i + 2] }
 }
 
 pub fn set_mode_color(table: &mut [u8], mode: u8, c: Rgb) {
     assert_eq!(table.len(), MODE_COLORS_LEN);
     let i = mode as usize * MODE_COLOR_STRIDE;
-    table[i] = c.b;
+    table[i] = c.r;
     table[i + 1] = c.g;
-    table[i + 2] = c.r;
+    table[i + 2] = c.b;
 }
 
-/// Per-key colors as stored by command 6: B[126], G[126], R[126].
+/// Per-key colors as stored by command 6: R[126], G[126], B[126]
+/// (checked on a real T63: red written as B came out blue).
 pub fn decode_key_colors(b: &[u8]) -> Vec<Rgb> {
     (0..MATRIX_SLOTS)
-        .map(|i| Rgb { b: b[i], g: b[MATRIX_SLOTS + i], r: b[2 * MATRIX_SLOTS + i] })
+        .map(|i| Rgb { r: b[i], g: b[MATRIX_SLOTS + i], b: b[2 * MATRIX_SLOTS + i] })
         .collect()
 }
 
 pub fn encode_key_colors(c: &[Rgb]) -> Vec<u8> {
     let mut v = vec![0u8; KEY_COLORS_LEN];
     for (i, k) in c.iter().take(MATRIX_SLOTS).enumerate() {
-        v[i] = k.b;
+        v[i] = k.r;
         v[MATRIX_SLOTS + i] = k.g;
-        v[2 * MATRIX_SLOTS + i] = k.r;
+        v[2 * MATRIX_SLOTS + i] = k.b;
     }
     v
 }
 
-/// One music-mode frame: 126 slots x [B, G, R] (interleaved, unlike command 6).
+/// One music-mode frame: 126 slots x [R, G, B] (interleaved, unlike command 6).
 pub fn encode_music_frame(c: &[Rgb]) -> Vec<u8> {
     let mut v = vec![0u8; KEY_COLORS_LEN];
     for (i, k) in c.iter().take(MATRIX_SLOTS).enumerate() {
-        v[i * 3] = k.b;
+        v[i * 3] = k.r;
         v[i * 3 + 1] = k.g;
-        v[i * 3 + 2] = k.r;
+        v[i * 3 + 2] = k.b;
     }
     v
 }
@@ -191,12 +192,12 @@ mod tests {
     }
 
     #[test]
-    fn key_colors_are_planar_bgr() {
+    fn key_colors_are_planar_rgb() {
         let mut cols = vec![Rgb::BLACK; MATRIX_SLOTS];
         cols[1] = Rgb { r: 1, g: 2, b: 3 };
         let v = encode_key_colors(&cols);
-        assert_eq!((v[1], v[127], v[253]), (3, 2, 1));
+        assert_eq!((v[1], v[127], v[253]), (1, 2, 3));
         assert_eq!(decode_key_colors(&v), cols);
-        assert_eq!(&encode_music_frame(&cols)[3..6], &[3, 2, 1]);
+        assert_eq!(&encode_music_frame(&cols)[3..6], &[1, 2, 3]);
     }
 }
