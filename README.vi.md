@@ -22,7 +22,7 @@ Nên bắt đầu bằng các lệnh chỉ đọc ở dưới.
 | Chế độ nhạc                                  | ✓ (nghe từ monitor PulseAudio/PipeWire, hiệu ứng riêng) |
 | Khóa Win / Alt+Tab / Alt+F4                  | ✓ |
 | Profile                                      | ✓ xuất/nhập file JSON |
-| Cập nhật firmware                            | sao lưu + nạp file qua bootloader |
+| Cập nhật firmware                            | đang tắt cho T63 (xem bên dưới) |
 | DKS / hành trình phím                        | ✗ giao thức này không có |
 
 ## Cài đặt
@@ -84,8 +84,9 @@ Thêm `--dry-run` để in ra các gói tin thay vì gửi xuống bàn phím.
 - Luôn chạy `tmkb firmware backup` và giữ file trước khi nạp.
 - `flash` chỉ nhận file đúng kích thước bộ nhớ flash và có reset vector hợp
   lệ, nạp xong sẽ đọc lại để kiểm tra.
-- Bố cục flash (61 440 byte, chip SH68F90) là suy ra từ các bàn phím cùng USB
-  id. Nếu backup báo kích thước khác hoặc lỗi thì dừng lại.
+- Đang tắt cho T63: ảnh mạch trong hồ sơ FCC cho thấy chip BYK916, không phải
+  SinoWealth SH68F90 mà phần bootloader này viết cho. `tmkb firmware` sẽ từ
+  chối cho tới khi file model có bố cục flash đã xác nhận.
 - Không dùng trình cập nhật của Kemove (chỉ chạy trên Windows).
 
 ## Build từ mã nguồn

@@ -44,7 +44,8 @@ pub const PSD_LEN: usize = 6;
 
 pub struct G5kb<T: Transport> {
     t: T,
-    /// `SetMultiBoard` in the DLL. Off for the T63.
+    /// `SetMultiBoard` in the DLL. The Windows app turns it on right after
+    /// opening every G5KB keyboard, so it is on by default.
     pub multiboard: bool,
     /// Pause before each packet; the DLL uses 20 ms (7 ms for music).
     pub delay: Duration,
@@ -52,7 +53,7 @@ pub struct G5kb<T: Transport> {
 
 impl<T: Transport> G5kb<T> {
     pub fn new(t: T) -> Self {
-        Self { t, multiboard: false, delay: Duration::from_millis(20) }
+        Self { t, multiboard: true, delay: Duration::from_millis(20) }
     }
 
     pub fn transport(&self) -> &T {

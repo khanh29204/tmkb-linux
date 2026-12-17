@@ -27,8 +27,13 @@ live keyboard yet, so treat every byte as "matches the Windows code", not
   data starts at byte 8.
 - The DLL waits 20 ms before each report (7 ms for music frames) and retries a
   failed set three times, 50 ms apart.
-- Multi-board keyboards split the argument: `a = arg & 0xf`, `b = (arg >> 4) & 3`.
-  The T63 is not one.
+- Multi-board mode splits the argument: `a = arg & 0xf`, `b = (arg >> 4) & 3`.
+  The Windows app calls `SetMultiBoard` right after every `OpenDevice`, so it is
+  always on. For the matrix the app passes `arg = (profile << 4) | layer`, with
+  `profile` = the profile picked in the app minus 1 and `layer = 0`.
+- The T63 has five on-board profiles (Fn+Q/W/E/R = 1-4, Fn+T = 0; hold Fn to
+  see which key lights). Two bits of `b` can only reach four of them; which
+  ones is not confirmed yet.
 
 ## Commands
 
@@ -90,8 +95,10 @@ Types: 1 key (HID code), 2 mouse buttons (bits 1, 2, 4, 8, 16), 5 wheel
 ## Firmware
 
 The Windows app does not flash firmware itself; it downloads a separate
-Windows updater. tmkb uses the SinoWealth ISP bootloader instead (protocol
-from sinowealth-kb-tool):
+Windows updater. tmkb has SinoWealth ISP bootloader code (protocol from
+sinowealth-kb-tool), but it is off for the T63: the FCC internal photos
+(FCC ID 2A6LZ-T63) show a BYK916 controller, so the steps below do not apply
+to it:
 
 1. Feature report `[5, 0x75, 0, 0, 0, 0]` to the keyboard; it comes back as
    `0603:1020` or `0603:1021`, interface 0.

@@ -615,10 +615,5 @@
    "y": 4.0,
    "w": 1
   }
- ],
- "isp": {
-  "firmware_size": 61440,
-  "bootloader_size": 4096,
-  "page_size": 2048
- }
+ ]
 }
