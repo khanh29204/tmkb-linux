@@ -11,6 +11,8 @@ makedepends=('cargo' 'npm' 'git')
 source=("$pkgname::git+$url.git#tag=v$pkgver")
 sha256sums=('SKIP')
 install=tmkb-linux.install
+# CI points this at a cached directory; a normal build uses target/.
+_target="${CARGO_TARGET_DIR:-target}"
 
 prepare() {
   cd "$pkgname"
@@ -21,7 +23,7 @@ prepare() {
 
 build() {
   cd "$pkgname"
-  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR="$_target"
   (cd app && npm run build)
   cargo build --frozen --release -p tmkb-cli
   cargo build --frozen --release -p tmkb-app --features tauri/custom-protocol
@@ -29,13 +31,14 @@ build() {
 
 check() {
   cd "$pkgname"
+  export CARGO_TARGET_DIR="$_target"
   cargo test --frozen -p tmkb-core
 }
 
 package() {
   cd "$pkgname"
-  install -Dm755 target/release/tmkb "$pkgdir/usr/bin/tmkb"
-  install -Dm755 target/release/tmkb-app "$pkgdir/usr/bin/tmkb-app"
+  install -Dm755 "$_target/release/tmkb" "$pkgdir/usr/bin/tmkb"
+  install -Dm755 "$_target/release/tmkb-app" "$pkgdir/usr/bin/tmkb-app"
   install -Dm644 packaging/udev/70-tmkb.rules "$pkgdir/usr/lib/udev/rules.d/70-tmkb.rules"
   install -Dm644 packaging/linux/io.github.khanh29204.tmkb.desktop "$pkgdir/usr/share/applications/io.github.khanh29204.tmkb.desktop"
   install -Dm644 app/src-tauri/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/io.github.khanh29204.tmkb.png"

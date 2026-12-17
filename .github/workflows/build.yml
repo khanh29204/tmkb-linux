@@ -3,15 +3,35 @@ name: Build packages
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  gate:
+    name: Check ref
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag must be on main and match the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          cargo_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
+          pkg_ver=$(sed -n 's/^pkgver=//p' packaging/arch/PKGBUILD)
+          tag_ver=${GITHUB_REF_NAME#v}
+          [ "$tag_ver" = "$cargo_ver" ] && [ "$tag_ver" = "$pkg_ver" ] \
+            || { echo "::error::tag $tag_ver, Cargo.toml $cargo_ver, PKGBUILD $pkg_ver must match"; exit 1; }
+
   deb:
     name: Debian/Ubuntu (.deb)
-    if: github.ref == 'refs/heads/main'
+    needs: gate
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -38,17 +58,41 @@ jobs:
 
   arch:
     name: Arch Linux (.pkg.tar.zst)
-    if: github.ref == 'refs/heads/main'
+    needs: gate
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
       - name: Install git
-        run: pacman -Syu --noconfirm git
+        run: pacman -Syu --noconfirm git zstd
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .ci-cache
+          key: arch-${{ hashFiles('Cargo.lock', 'app/package-lock.json') }}
+          restore-keys: arch-
       - name: Build package
-        run: sh packaging/arch/ci-build.sh
+        run: CI_CACHE="$PWD/.ci-cache" sh packaging/arch/ci-build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: tmkb-arch
           path: dist/*.pkg.tar.zst
           if-no-files-found: error
+
+  release:
+    name: GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deb, arch]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

@@ -29,8 +29,11 @@ Nên bắt đầu bằng các lệnh chỉ đọc ở dưới.
 
 ### Gói dựng sẵn
 
-Mỗi lần đẩy lên `main`, GitHub Actions build một gói `.deb` và một gói Arch.
-Tải ở mục Artifacts của lần chạy đó trong tab Actions.
+Tải gói `.deb` và gói Arch ở [Releases](https://github.com/khanh29204/tmkb-linux/releases).
+Mỗi lần đẩy lên `main` cũng build cả hai, nằm ở mục Artifacts của lần chạy trong tab Actions.
+
+Để ra bản mới: đặt cùng một số phiên bản trong `Cargo.toml` và `packaging/arch/PKGBUILD`,
+merge vào `main`, rồi push tag dạng `v0.1.0` từ một commit trên `main`.
 
 ### Arch
 
@@ -48,6 +51,13 @@ sudo apt install ./target/release/bundle/deb/*.deb
 
 Cả hai gói đều cài `70-tmkb.rules` để user thường mở được bàn phím mà không
 cần root. Rút ra cắm lại bàn phím một lần sau khi cài.
+
+## Ứng dụng giao diện
+
+Sau khi cài, mở **TMKB** trong menu ứng dụng, hoặc chạy `tmkb-app`.
+Nếu chưa cắm bàn phím, app mở ở chế độ demo và không gửi gì xuống.
+Nếu cửa sổ trắng trơn (gặp với một số driver GPU và WebKitGTK), thử
+`WEBKIT_DISABLE_DMABUF_RENDERER=1 tmkb-app`.
 
 ## Dòng lệnh
 
