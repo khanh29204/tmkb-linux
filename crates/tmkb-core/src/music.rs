@@ -12,7 +12,17 @@ use crate::lighting::Rgb;
 use crate::Error;
 
 pub const RATE: u32 = 44_100;
-pub const FRAME: usize = 1024;
+/// 2048 samples at 44.1 kHz is about 21 frames a second. The keyboard could
+/// take frames much faster; this rate was chosen to keep USB traffic low.
+pub const FRAME: usize = 2048;
+
+/// The running peak falls by this much each frame (half-life about 3 s), so
+/// the bars follow the song's own loudness, not the volume setting.
+const PEAK_DECAY: f32 = 0.99;
+/// Below this the input counts as silence and every key goes dark.
+const NOISE_FLOOR: f32 = 1e-4;
+/// Log compression: `ln(1 + k x) / ln(1 + k)` maps 0..1 onto 0..1.
+const COMPRESS: f32 = 20.0;
 
 /// Turns audio samples into key colors for `def`.
 pub struct Spectrum {
@@ -20,7 +30,7 @@ pub struct Spectrum {
     level: Vec<f32>,
     cols: Vec<(usize, usize, usize)>, // (slot, column, row)
     rows: usize,
-    pub gain: f32,
+    peak: f32,
 }
 
 impl Spectrum {
@@ -36,7 +46,7 @@ impl Spectrum {
         let bands = (0..ncol)
             .map(|i| 60.0 * (12_000.0f32 / 60.0).powf(i as f32 / (ncol.max(2) - 1) as f32))
             .collect();
-        Self { bands, level: vec![0.0; ncol], cols, rows, gain: 1.0 }
+        Self { bands, level: vec![0.0; ncol], cols, rows, peak: 0.0 }
     }
 
     fn goertzel(samples: &[f32], freq: f32) -> f32 {
@@ -52,11 +62,14 @@ impl Spectrum {
     }
 
     pub fn frame(&mut self, samples: &[f32]) -> Vec<Rgb> {
-        for (i, f) in self.bands.iter().enumerate() {
-            let m = Self::goertzel(samples, *f) * self.gain * 40.0;
-            let v = (1.0 + m).ln().min(1.0);
+        let mags: Vec<f32> = self.bands.iter().map(|f| Self::goertzel(samples, *f)).collect();
+        let loudest = mags.iter().copied().fold(0.0, f32::max);
+        self.peak = (self.peak * PEAK_DECAY).max(loudest);
+        let scale = self.peak.max(NOISE_FLOOR);
+        for (level, m) in self.level.iter_mut().zip(mags) {
+            let v = (1.0 + COMPRESS * m / scale).ln() / (1.0 + COMPRESS).ln();
             // Fast attack, slow fall, like a VU meter.
-            self.level[i] = if v > self.level[i] { v } else { self.level[i] * 0.85 };
+            *level = if v > *level { v } else { *level * 0.85 };
         }
         let mut out = vec![Rgb::BLACK; MATRIX_SLOTS];
         for &(slot, col, row) in &self.cols {
@@ -106,15 +119,41 @@ pub fn capture(stop: Arc<AtomicBool>, mut sink: impl FnMut(&[f32]) -> Result<(),
 mod tests {
     use super::*;
 
+    fn tone(freq: f32, amp: f32) -> Vec<f32> {
+        (0..FRAME).map(|i| amp * (2.0 * std::f32::consts::PI * freq * i as f32 / RATE as f32).sin()).collect()
+    }
+
+    fn lit(out: &[Rgb]) -> usize {
+        out.iter().filter(|c| **c != Rgb::BLACK).count()
+    }
+
     #[test]
     fn loud_bass_lights_left_column() {
         let def = crate::device::find("tmkb-t63").unwrap();
         let mut sp = Spectrum::new(&def);
-        let tone: Vec<f32> = (0..FRAME).map(|i| (2.0 * std::f32::consts::PI * 60.0 * i as f32 / RATE as f32).sin()).collect();
-        let out = sp.frame(&tone);
-        let esc = def.keys.iter().find(|k| k.label == "Ctrl").unwrap().slot();
-        assert_ne!(out[esc], Rgb::BLACK);
-        let silent = sp.frame(&vec![0.0; FRAME]);
-        assert!(silent.iter().filter(|c| **c != Rgb::BLACK).count() < out.iter().filter(|c| **c != Rgb::BLACK).count());
+        let out = sp.frame(&tone(60.0, 1.0));
+        let ctrl = def.keys.iter().find(|k| k.label == "Ctrl").unwrap().slot();
+        assert_ne!(out[ctrl], Rgb::BLACK);
+        // The bars fall slowly, so give them a few silent frames.
+        let mut silent = Vec::new();
+        for _ in 0..5 {
+            silent = sp.frame(&vec![0.0; FRAME]);
+        }
+        assert!(lit(&silent) < lit(&out));
+    }
+
+    #[test]
+    fn volume_does_not_change_output() {
+        let def = crate::device::find("tmkb-t63").unwrap();
+        let loud = Spectrum::new(&def).frame(&tone(440.0, 1.0));
+        let quiet = Spectrum::new(&def).frame(&tone(440.0, 0.02));
+        assert!(lit(&loud) > 0);
+        assert_eq!(loud, quiet);
+    }
+
+    #[test]
+    fn silence_is_dark() {
+        let def = crate::device::find("tmkb-t63").unwrap();
+        assert_eq!(lit(&Spectrum::new(&def).frame(&vec![0.0; FRAME])), 0);
     }
 }
