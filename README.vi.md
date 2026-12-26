@@ -4,8 +4,8 @@ English: [README.md](README.md)
 
 Phần mềm cấu hình bàn phím **TMKB / Kemove T63** cho Linux, viết để hoạt động
 giống bản Windows chính hãng. Gồm thư viện lõi viết bằng Rust, lệnh `tmkb` và
-ứng dụng desktop giao diện Material 3 Expressive ([M3E](https://github.com/matraic/m3e)
-chạy trên Tauri). Ưu tiên Arch và Debian/Ubuntu. Giao diện tự chuyển sang tiếng
+ứng dụng desktop giao diện Material 3 Expressive, vẽ trực tiếp bằng
+[GPUI Kit](https://github.com/longbridge/gpui-kit) (không dùng web view). Ưu tiên Arch và Debian/Ubuntu. Giao diện tự chuyển sang tiếng
 Việt khi hệ thống dùng tiếng Việt.
 
 **Tình trạng:** dựng lại từ mã của bản Windows, chưa thử trên bàn phím thật.
@@ -44,7 +44,8 @@ cd packaging/arch && makepkg -si
 ### Debian / Ubuntu
 
 ```sh
-sudo apt install cargo npm libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libudev-dev libpulse-dev
+sudo apt install cargo libudev-dev libpulse-dev libxkbcommon-dev libxkbcommon-x11-dev \
+  libwayland-dev libvulkan-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev
 packaging/build-deb.sh
 sudo apt install ./target/release/bundle/deb/*.deb
 ```
@@ -56,8 +57,9 @@ cần root. Rút ra cắm lại bàn phím một lần sau khi cài.
 
 Sau khi cài, mở **TMKB** trong menu ứng dụng, hoặc chạy `tmkb-app`.
 Nếu chưa cắm bàn phím, app mở ở chế độ demo và không gửi gì xuống.
-Nếu cửa sổ trắng trơn (gặp với một số driver GPU và WebKitGTK), thử
-`WEBKIT_DISABLE_DMABUF_RENDERER=1 tmkb-app`.
+App vẽ bằng Vulkan (X11 hoặc Wayland). Nếu app không mở được, kiểm tra máy đã
+có driver Vulkan chưa (`vulkaninfo --summary`): `mesa-vulkan-drivers` trên
+Debian/Ubuntu, `vulkan-radeon`, `vulkan-intel` hoặc `vulkan-nouveau` trên Arch.
 
 ## Dòng lệnh
 
@@ -94,7 +96,7 @@ Thêm `--dry-run` để in ra các gói tin thay vì gửi xuống bàn phím.
 ```sh
 cargo test -p tmkb-core
 cargo build --release -p tmkb-cli
-cd app && npm ci && npx tauri dev
+cargo run -p tmkb-app
 ```
 
 ## Thêm bàn phím khác
