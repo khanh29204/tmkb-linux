@@ -14,8 +14,10 @@ makedepends=('cargo' 'git')
 source=("$pkgname::git+$url.git#tag=v$pkgver")
 sha256sums=('SKIP')
 install=tmkb-linux.install
-# No separate -debug package.
-options=('!debug')
+# No separate -debug package. No LTO: makepkg's -flto makes the small C part
+# of wayland-sys GCC LTO bytecode, which the Rust link step (lld) can't read
+# ("undefined symbol: wl_log_trampoline_to_rust_client").
+options=('!debug' '!lto')
 # CI points this at a cached directory; a normal build uses target/.
 _target="${CARGO_TARGET_DIR:-target}"
 
