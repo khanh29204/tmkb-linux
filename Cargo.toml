@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/tmkb-core", "crates/tmkb-cli", "app/src-tauri"]
+members = ["crates/tmkb-core", "crates/tmkb-cli", "app"]
 
 [workspace.package]
 version = "1.0.2"

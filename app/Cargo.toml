@@ -1,0 +1,17 @@
+[package]
+name = "tmkb-app"
+description = "Configure TMKB/Kemove keyboards on Linux"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tmkb-core.workspace = true
+hidapi.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+gpui-kit = "1.1"
+
+[features]
+# Lets a script drive the app and take screenshots (debug builds only).
+driver = ["gpui-kit/driver"]

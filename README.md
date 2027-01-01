@@ -2,7 +2,8 @@
 
 Linux app for **TMKB / Kemove T63** keyboards, written to behave like the
 official Windows software. Rust core, a `tmkb` command, and a desktop app with
-a Material 3 Expressive UI ([M3E](https://github.com/matraic/m3e) on Tauri).
+a Material 3 Expressive look, drawn natively with
+[GPUI Kit](https://github.com/longbridge/gpui-kit) (no web view).
 
 Tiếng Việt: [README.vi.md](README.vi.md)
 
@@ -42,7 +43,8 @@ cd packaging/arch && makepkg -si
 ### Debian / Ubuntu
 
 ```sh
-sudo apt install cargo npm libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libudev-dev libpulse-dev
+sudo apt install cargo libudev-dev libpulse-dev libxkbcommon-dev libxkbcommon-x11-dev \
+  libwayland-dev libvulkan-dev libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype-dev
 packaging/build-deb.sh
 sudo apt install ./target/release/bundle/deb/*.deb
 ```
@@ -54,8 +56,9 @@ without root. Replug the keyboard once after installing.
 
 After installing, open **TMKB** from your app menu, or run `tmkb-app`.
 Without a keyboard plugged in it opens in a demo mode that sends nothing.
-If the window stays blank (seen with some GPU drivers and WebKitGTK), try
-`WEBKIT_DISABLE_DMABUF_RENDERER=1 tmkb-app`.
+The app draws with Vulkan (X11 or Wayland). If it does not open, check that a
+Vulkan driver is installed (`vulkaninfo --summary`): `mesa-vulkan-drivers` on
+Debian/Ubuntu, `vulkan-radeon`, `vulkan-intel` or `vulkan-nouveau` on Arch.
 
 ## Command line
 
@@ -92,7 +95,7 @@ Add `--dry-run` to print the packets instead of sending them.
 ```sh
 cargo test -p tmkb-core
 cargo build --release -p tmkb-cli
-cd app && npm ci && npx tauri dev
+cargo run -p tmkb-app
 ```
 
 ## Adding a keyboard
